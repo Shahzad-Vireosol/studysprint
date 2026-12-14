@@ -1,19 +1,24 @@
 import type { DataStore } from "./store";
 import type { Card, Deck } from "@/lib/types";
 
+/** The data lives apart from the methods, so a hot reload can rebuild the methods but keep the data. */
+export type MemoryState = { decks: Deck[]; cards: Card[]; lastTime: number };
+
+export function emptyMemoryState(): MemoryState {
+  return { decks: [], cards: [], lastTime: 0 };
+}
+
 /**
  * In-memory DataStore. Used by the test suite, and by `npm run dev`
  * when no Supabase keys are configured yet. Data is lost on restart.
  */
-export function createMemoryStore(): DataStore {
-  const decks: Deck[] = [];
-  let cards: Card[] = [];
-  let lastTime = 0;
+export function createMemoryStore(state: MemoryState = emptyMemoryState()): DataStore {
+  const { decks } = state;
 
   // Strictly increasing timestamps keep "newest/oldest first" ordering stable.
   function timestamp(): string {
-    lastTime = Math.max(Date.now(), lastTime + 1);
-    return new Date(lastTime).toISOString();
+    state.lastTime = Math.max(Date.now(), state.lastTime + 1);
+    return new Date(state.lastTime).toISOString();
   }
 
   return {
@@ -22,7 +27,7 @@ export function createMemoryStore(): DataStore {
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map((deck) => ({
           ...deck,
-          cardCount: cards.filter((card) => card.deckId === deck.id).length,
+          cardCount: state.cards.filter((card) => card.deckId === deck.id).length,
         }));
     },
 
@@ -38,7 +43,7 @@ export function createMemoryStore(): DataStore {
     },
 
     async listCards(deckId) {
-      return cards
+      return state.cards
         .filter((card) => card.deckId === deckId)
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .map((card) => ({ ...card }));
@@ -47,17 +52,17 @@ export function createMemoryStore(): DataStore {
     async addCard(deckId, { front, back }) {
       if (!decks.some((deck) => deck.id === deckId)) throw new Error(`Deck ${deckId} not found`);
       const card: Card = { id: crypto.randomUUID(), deckId, front, back, box: 1, createdAt: timestamp() };
-      cards = [...cards, card];
+      state.cards.push(card);
       return { ...card };
     },
 
     async getCard(id) {
-      const card = cards.find((c) => c.id === id);
+      const card = state.cards.find((c) => c.id === id);
       return card ? { ...card } : null;
     },
 
     async setCardBox(id, box) {
-      const card = cards.find((c) => c.id === id);
+      const card = state.cards.find((c) => c.id === id);
       if (!card) throw new Error(`Card ${id} not found`);
       card.box = box;
       return { ...card };
