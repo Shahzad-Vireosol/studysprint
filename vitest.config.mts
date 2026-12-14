@@ -12,5 +12,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // Print every test name: the output reads like the acceptance criteria in docs/PRD.md.
+    reporters: ["tree"],
   },
 });
