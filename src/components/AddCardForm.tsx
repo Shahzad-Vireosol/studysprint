@@ -1,45 +1,89 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { addCardAction, type CardFormState } from "@/app/actions";
+import { charCount, LIMITS } from "@/lib/validation";
+import { button, errorText, field } from "./ui";
 
 const initialState: CardFormState = { status: "idle" };
 
 export function AddCardForm({ deckId }: { deckId: string }) {
   const [state, formAction, pending] = useActionState(addCardAction, initialState);
+  const justSaved = state.status === "success";
 
   return (
-    <form key={state.savedAt} action={formAction} noValidate className="mt-4 space-y-3 rounded border border-stone-200 bg-white p-4">
-      <input type="hidden" name="deckId" value={deckId} />
-      <Field name="front" label="Front (question)" error={state.errors?.front} defaultValue={state.values?.front} />
-      <Field name="back" label="Back (answer)" error={state.errors?.back} defaultValue={state.values?.back} />
-      {state.errors?.form && <p className="text-sm text-red-700">{state.errors.form}</p>}
-      <button type="submit" disabled={pending} className="rounded bg-stone-900 px-4 py-2 text-white disabled:opacity-50">
-        {pending ? "Saving…" : "Add card"}
-      </button>
+    // A new key after each save remounts the form: fields and counters start empty again.
+    <form key={state.savedAt ?? "new"} action={formAction} noValidate className="index-card overflow-hidden">
+      <div className="flex h-14 items-center justify-between border-b-2 border-margin px-5">
+        <p className="font-bold">New card</p>
+        <p aria-live="polite" className="text-sm font-semibold text-pen">
+          {justSaved ? "Card added" : ""}
+        </p>
+      </div>
+      <div className="space-y-5 p-5">
+        <input type="hidden" name="deckId" value={deckId} />
+        <CardField
+          name="front"
+          label="Front"
+          hint="The question"
+          autoFocus={justSaved}
+          error={state.errors?.front}
+          defaultValue={state.values?.front}
+        />
+        <CardField
+          name="back"
+          label="Back"
+          hint="The answer"
+          error={state.errors?.back}
+          defaultValue={state.values?.back}
+        />
+        {state.errors?.form && <p className={errorText}>{state.errors.form}</p>}
+        <button type="submit" disabled={pending} className={`${button.primary} w-full sm:w-auto`}>
+          {pending ? "Adding…" : "Add card"}
+        </button>
+      </div>
     </form>
   );
 }
 
-function Field(props: { name: "front" | "back"; label: string; error?: string; defaultValue?: string }) {
-  const id = `card-${props.name}`;
+type FieldProps = {
+  name: "front" | "back";
+  label: string;
+  hint: string;
+  error?: string;
+  defaultValue?: string;
+  autoFocus?: boolean;
+};
+
+function CardField({ name, label, hint, error, defaultValue = "", autoFocus }: FieldProps) {
+  const [count, setCount] = useState(() => charCount(defaultValue.trim()));
+  const id = `card-${name}`;
+  const over = count > LIMITS.cardSide;
+
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium">
-        {props.label}
-      </label>
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="font-semibold">
+          {label} <span className="font-normal text-ink-soft">{hint}</span>
+        </label>
+        <span id={`${id}-count`} className={`text-sm tabular-nums ${over ? "font-semibold text-danger" : "text-ink-soft"}`}>
+          {count}/{LIMITS.cardSide}
+        </span>
+      </div>
       <textarea
         id={id}
-        name={props.name}
-        rows={2}
-        defaultValue={props.defaultValue}
-        aria-invalid={Boolean(props.error)}
-        aria-describedby={props.error ? `${id}-error` : undefined}
-        className="rounded border border-stone-300 px-3 py-2"
+        name={name}
+        rows={3}
+        autoFocus={autoFocus}
+        defaultValue={defaultValue}
+        onChange={(event) => setCount(charCount(event.target.value.trim()))}
+        aria-invalid={Boolean(error)}
+        aria-describedby={`${id}-count${error ? ` ${id}-error` : ""}`}
+        className={`${field} mt-1.5 resize-y`}
       />
-      {props.error && (
-        <p id={`${id}-error`} className="text-sm text-red-700">
-          {props.error}
+      {error && (
+        <p id={`${id}-error`} className={`${errorText} mt-1.5`}>
+          {error}
         </p>
       )}
     </div>

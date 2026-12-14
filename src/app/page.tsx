@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { CreateDeckForm } from "@/components/CreateDeckForm";
+import { DeckTile } from "@/components/DeckTile";
 import { getStore } from "@/lib/db";
-import { formatCardCount } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
@@ -9,27 +8,42 @@ export default async function HomePage() {
   const decks = await getStore().listDecks();
 
   return (
-    <section>
-      <h1 className="text-3xl font-bold">StudySprint</h1>
-      <p className="mt-2 text-stone-600">Make a deck, add cards, study the ones you keep missing.</p>
+    <>
+      <section className="max-w-2xl">
+        <h1 className="text-balance text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl">
+          What are you studying?
+        </h1>
+        <p className="mt-4 max-w-xl text-lg text-ink-soft">
+          Make a deck for each subject. The cards you miss come back first; the ones you know wait in higher boxes.
+        </p>
+        <CreateDeckForm />
+      </section>
 
-      <CreateDeckForm />
+      <section className="mt-12" aria-labelledby="decks-heading">
+        <h2 id="decks-heading" className="text-2xl font-bold">
+          Your decks
+        </h2>
+        {decks.length === 0 ? (
+          <p className="mt-3 max-w-xl text-ink-soft">
+            Nothing here yet. Name your first deck above, then add a few cards to it.
+          </p>
+        ) : (
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {decks.map((deck) => (
+              <DeckTile key={deck.id} deck={deck} />
+            ))}
+          </ul>
+        )}
+      </section>
 
-      <h2 className="mt-10 text-xl font-semibold">Your decks</h2>
-      {decks.length === 0 ? (
-        <p className="mt-2 text-stone-600">No decks yet. Create your first one above.</p>
-      ) : (
-        <ul className="mt-3 divide-y divide-stone-200 rounded border border-stone-200 bg-white">
-          {decks.map((deck) => (
-            <li key={deck.id} className="flex items-center justify-between px-4 py-3">
-              <Link href={`/decks/${deck.id}`} className="font-medium underline-offset-2 hover:underline">
-                {deck.name}
-              </Link>
-              <span className="text-sm text-stone-500">{formatCardCount(deck.cardCount)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+      <aside className="mt-16 max-w-2xl border-t border-edge pt-6 text-ink-soft">
+        <h2 className="font-bold text-ink">How the boxes work</h2>
+        <p className="mt-2">
+          Every new card starts in box 1. <strong className="text-ink">Got it</strong> moves a card up one box, up to
+          box 5. <strong className="text-ink">Missed it</strong> sends it straight back to box 1. Each session goes
+          through the whole deck, lowest box first.
+        </p>
+      </aside>
+    </>
   );
 }
