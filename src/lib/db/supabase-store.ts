@@ -74,6 +74,14 @@ export const supabaseStore: DataStore = {
     return toDeck(data);
   },
 
+  async deleteDeck(id) {
+    if (!UUID.test(id)) return false;
+    // Cards go with it: cards.deck_id has `on delete cascade`.
+    const { data, error } = await db().from("decks").delete().eq("id", id).select("id");
+    if (error) throw error;
+    return (data ?? []).length > 0;
+  },
+
   async listCards(deckId) {
     if (!UUID.test(deckId)) return [];
     const { data, error } = await db()

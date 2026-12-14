@@ -9,6 +9,8 @@ export interface DataStore {
   listDecks(): Promise<DeckSummary[]>;
   getDeck(id: string): Promise<Deck | null>;
   createDeck(name: string): Promise<Deck>;
+  /** Deletes the deck and its cards. Returns false if there was no such deck. */
+  deleteDeck(id: string): Promise<boolean>;
   /** Oldest card first. */
   listCards(deckId: string): Promise<Card[]>;
   addCard(deckId: string, card: { front: string; back: string }): Promise<Card>;

@@ -42,6 +42,15 @@ export function createMemoryStore(state: MemoryState = emptyMemoryState()): Data
       return { ...deck };
     },
 
+    async deleteDeck(id) {
+      const index = decks.findIndex((d) => d.id === id);
+      if (index === -1) return false;
+      decks.splice(index, 1);
+      // Same as `on delete cascade` in Postgres.
+      state.cards = state.cards.filter((card) => card.deckId !== id);
+      return true;
+    },
+
     async listCards(deckId) {
       return state.cards
         .filter((card) => card.deckId === deckId)

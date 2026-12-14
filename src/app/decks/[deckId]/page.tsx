@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddCardForm } from "@/components/AddCardForm";
 import { CardList } from "@/components/CardList";
+import { DeleteDeckButton } from "@/components/DeleteDeckButton";
 import { button } from "@/components/ui";
 import { getStore } from "@/lib/db";
 import { formatCardCount } from "@/lib/format";
@@ -55,6 +56,14 @@ export default async function DeckPage({ params }: Props) {
           <CardList cards={cards} />
         </section>
       </div>
+
+      <section aria-labelledby="delete-heading" className="mt-16 border-t border-edge pt-6">
+        <h2 id="delete-heading" className="font-bold">
+          Delete this deck
+        </h2>
+        <p className="mb-4 mt-1 text-ink-soft">Deleting a deck also deletes every card in it.</p>
+        <DeleteDeckButton deckId={deck.id} deckName={deck.name} cardCount={cards.length} />
+      </section>
     </>
   );
 }
