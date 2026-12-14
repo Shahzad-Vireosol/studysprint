@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Owner | Shahzad |
-| Status | Approved for build |
+| Status | Shipped: MVP and all three stretch goals |
 | Build budget | ~2 hours, one developer |
 | Stack | Next.js (App Router) on Vercel, Supabase Postgres, Vitest |
 
@@ -147,9 +147,9 @@ Decisions agreed while scoping (grill session). Rejected recommendations are mar
 
 ## 10. Stretch goals (only after the MVP is live)
 
-- Delete a deck with an "Are you sure?" step
-- Show how many cards are in each box, per deck
-- GitHub Action that runs `npm test` on every push
+- [x] Delete a deck with an "Are you sure?" step
+- [x] Show how many cards are in each box, per deck
+- [x] GitHub Action that runs `npm test` on every push
 
 ## 11. Milestones
 
