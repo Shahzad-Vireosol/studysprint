@@ -1,4 +1,5 @@
 import type { DataStore } from "./store";
+import { countByBox } from "@/lib/leitner";
 import type { Card, Deck } from "@/lib/types";
 
 /** The data lives apart from the methods, so a hot reload can rebuild the methods but keep the data. */
@@ -25,10 +26,10 @@ export function createMemoryStore(state: MemoryState = emptyMemoryState()): Data
     async listDecks() {
       return [...decks]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map((deck) => ({
-          ...deck,
-          cardCount: state.cards.filter((card) => card.deckId === deck.id).length,
-        }));
+        .map((deck) => {
+          const cards = state.cards.filter((card) => card.deckId === deck.id);
+          return { ...deck, cardCount: cards.length, boxCounts: countByBox(cards) };
+        });
     },
 
     async getDeck(id) {

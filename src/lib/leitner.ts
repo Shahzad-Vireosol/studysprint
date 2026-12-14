@@ -45,3 +45,13 @@ export function nextCard<T extends StudyCard>(
 ): T | null {
   return studyOrder(cards).find((card) => !answered.has(card.id)) ?? null;
 }
+
+/** How many cards sit in each box: index 0 is box 1, index 4 is box 5. */
+export function countByBox(cards: readonly { box: number }[]): number[] {
+  const counts = Array.from({ length: MAX_BOX }, () => 0);
+  for (const card of cards) {
+    assertBox(card.box);
+    counts[card.box - 1] += 1;
+  }
+  return counts;
+}

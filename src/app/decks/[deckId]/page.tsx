@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddCardForm } from "@/components/AddCardForm";
+import { BoxMeter } from "@/components/BoxMeter";
 import { CardList } from "@/components/CardList";
 import { DeleteDeckButton } from "@/components/DeleteDeckButton";
 import { button } from "@/components/ui";
 import { getStore } from "@/lib/db";
 import { formatCardCount } from "@/lib/format";
+import { countByBox } from "@/lib/leitner";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +43,15 @@ export default async function DeckPage({ params }: Props) {
           </Link>
         )}
       </div>
+
+      {cards.length > 0 && (
+        <section aria-labelledby="boxes-heading" className="mt-8">
+          <h2 id="boxes-heading" className="mb-3 font-bold">
+            Where your cards are
+          </h2>
+          <BoxMeter counts={countByBox(cards)} />
+        </section>
+      )}
 
       <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <section aria-labelledby="add-heading">

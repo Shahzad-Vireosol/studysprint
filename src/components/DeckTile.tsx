@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatCardCount } from "@/lib/format";
 import type { DeckSummary } from "@/lib/types";
+import { BoxMeter } from "./BoxMeter";
 import { button } from "./ui";
 
 export function DeckTile({ deck }: { deck: DeckSummary }) {
@@ -16,7 +17,10 @@ export function DeckTile({ deck }: { deck: DeckSummary }) {
         </h3>
       </div>
       <div className="flex flex-1 flex-col justify-between gap-6 px-5 pb-5 pt-[0.45rem]">
-        <p className="leading-7 text-ink-soft">{formatCardCount(deck.cardCount)}</p>
+        <div className="flex items-start justify-between gap-4">
+          <p className="leading-7 text-ink-soft">{formatCardCount(deck.cardCount)}</p>
+          {hasCards && <BoxMeter counts={deck.boxCounts} size="compact" />}
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           {hasCards ? (
             <Link href={`/decks/${deck.id}/study`} className={button.primary}>

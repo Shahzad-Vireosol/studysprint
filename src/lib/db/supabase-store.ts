@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { DataStore } from "./store";
+import { countByBox } from "@/lib/leitner";
 import type { Card, Deck } from "@/lib/types";
 
 type DeckRow = { id: string; name: string; created_at: string };
@@ -44,13 +45,13 @@ export const supabaseStore: DataStore = {
   async listDecks() {
     const { data, error } = await db()
       .from("decks")
-      .select("id, name, created_at, cards(count)")
+      .select("id, name, created_at, cards(box)")
       .order("created_at", { ascending: false });
     if (error) throw error;
-    return (data ?? []).map((row) => ({
-      ...toDeck(row),
-      cardCount: (row.cards as { count: number }[])[0]?.count ?? 0,
-    }));
+    return (data ?? []).map((row) => {
+      const cards = (row.cards ?? []) as { box: number }[];
+      return { ...toDeck(row), cardCount: cards.length, boxCounts: countByBox(cards) };
+    });
   },
 
   async getDeck(id) {
