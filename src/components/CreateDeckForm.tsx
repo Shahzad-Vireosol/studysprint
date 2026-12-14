@@ -2,42 +2,37 @@
 
 import { useActionState } from "react";
 import { createDeckAction, type DeckFormState } from "@/app/actions";
+import { button, errorText, field } from "./ui";
 
 const initialState: DeckFormState = { status: "idle" };
 
 export function CreateDeckForm() {
   const [state, formAction, pending] = useActionState(createDeckAction, initialState);
-  const error = state.errors?.name;
+  const error = state.errors?.name ?? state.message;
 
   return (
-    <form action={formAction} className="mt-6 flex flex-col gap-2" noValidate>
-      <label htmlFor="deck-name" className="font-medium">
+    <form action={formAction} noValidate className="mt-8">
+      <label htmlFor="deck-name" className="block font-semibold">
         New deck
       </label>
-      <div className="flex gap-2">
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row">
         <input
           id="deck-name"
           name="name"
           defaultValue={state.values?.name}
-          placeholder="e.g. Biology – Cell structure"
-          aria-invalid={Boolean(error)}
+          placeholder="Organic chemistry, chapter 3"
+          autoComplete="off"
+          aria-invalid={Boolean(state.errors?.name)}
           aria-describedby={error ? "deck-name-error" : undefined}
-          className="flex-1 rounded border border-stone-300 px-3 py-2"
+          className={`${field} min-h-14 text-lg`}
         />
-        <button
-          type="submit"
-          disabled={pending}
-          className="rounded bg-stone-900 px-4 py-2 text-white disabled:opacity-50"
-        >
-          {pending ? "Saving…" : "Create deck"}
+        <button type="submit" disabled={pending} className={`${button.primary} min-h-14 shrink-0 text-lg`}>
+          {pending ? "Creating…" : "Create deck"}
         </button>
       </div>
-      {error && (
-        <p id="deck-name-error" className="text-sm text-red-700">
-          {error}
-        </p>
-      )}
-      {state.message && <p className="text-sm text-red-700">{state.message}</p>}
+      <p id="deck-name-error" aria-live="polite" className={`${errorText} mt-2 min-h-5`}>
+        {error}
+      </p>
     </form>
   );
 }
