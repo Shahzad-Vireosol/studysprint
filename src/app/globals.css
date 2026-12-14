@@ -14,7 +14,7 @@
   --color-ink-soft: #565c6e; /* secondary text */
   --color-pen: #2340c8; /* the one accent: actions, progress, focus */
   --color-pen-deep: #1a2f99; /* pressed / hover state of the accent */
-  --color-rule: #cbd7ee; /* faint ruled lines */
+  --color-rule: #d2dcf0; /* faint ruled lines */
   --color-margin: #e06b63; /* index-card header rule (decoration only) */
   --color-edge: #d8d3c7; /* borders */
   --color-danger: #b3261e; /* validation errors */
@@ -40,59 +40,62 @@ body {
   border-radius: 4px;
 }
 
-/* Card stock: used for deck tiles, the add-card form and the study card. */
-.index-card {
-  background-color: var(--color-stock);
-  border: 1px solid var(--color-edge);
-  border-radius: 6px;
-  box-shadow:
-    0 1px 0 rgb(29 34 51 / 0.05),
-    0 14px 28px -22px rgb(29 34 51 / 0.45);
-}
+/* Components live in a layer so Tailwind utilities (e.g. [--gap:1.75rem]) can override them. */
+@layer components {
+  /* Card stock: used for deck tiles, the add-card form and the study card. */
+  .index-card {
+    background-color: var(--color-stock);
+    border: 1px solid var(--color-edge);
+    border-radius: 6px;
+    box-shadow:
+      0 1px 0 rgb(29 34 51 / 0.05),
+      0 14px 28px -22px rgb(29 34 51 / 0.45);
+  }
 
-/* Red header rule followed by faint blue lines, like the front of an index card. */
-.ruled {
-  --head: 3.5rem;
-  --gap: 2rem;
-  background:
-    linear-gradient(var(--color-margin), var(--color-margin)) 0 var(--head) / 100% 2px no-repeat,
-    repeating-linear-gradient(
-        to bottom,
-        transparent 0 calc(var(--gap) - 1px),
-        var(--color-rule) calc(var(--gap) - 1px) var(--gap)
-      )
-      0 calc(var(--head) + 2px) / 100% 100% no-repeat,
-    var(--color-stock);
-}
+  /* Red header rule followed by faint blue lines, like the front of an index card. */
+  .ruled {
+    --head: 3.5rem;
+    --gap: 2rem;
+    background:
+      linear-gradient(var(--color-margin), var(--color-margin)) 0 var(--head) / 100% 2px no-repeat,
+      repeating-linear-gradient(
+          to bottom,
+          transparent 0 calc(var(--gap) - 1px),
+          var(--color-rule) calc(var(--gap) - 1px) var(--gap)
+        )
+        0 calc(var(--head) + 2px) / 100% 100% no-repeat,
+      var(--color-stock);
+  }
 
-/* Study card flip. Both faces share one grid cell, so the card is as tall as its longest side. */
-.flip-scene {
-  perspective: 1800px;
-}
+  /* Study card flip. Both faces share one grid cell, so the card is as tall as its longest side. */
+  .flip-scene {
+    perspective: 1800px;
+  }
 
-.flip-card {
-  display: grid;
-  width: 100%;
-  transform-style: preserve-3d;
-  transition: transform 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.flip-card[data-flipped="true"] {
-  transform: rotateY(180deg);
-}
-
-.flip-face {
-  grid-area: 1 / 1;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
-.flip-face-back {
-  transform: rotateY(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
   .flip-card {
-    transition: none;
+    display: grid;
+    width: 100%;
+    transform-style: preserve-3d;
+    transition: transform 560ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .flip-card[data-flipped="true"] {
+    transform: rotateY(180deg);
+  }
+
+  .flip-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flip-face-back {
+    transform: rotateY(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flip-card {
+      transition: none;
+    }
   }
 }

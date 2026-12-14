@@ -1,6 +1,6 @@
 # 04 — Polished, mobile-friendly UI
 
-**Status:** Todo
+**Status:** Done
 **Depends on:** 03
 **PRD:** story 8, criteria S5
 
@@ -18,11 +18,11 @@ Make StudySprint feel like a calm study app rather than a form demo, built with 
 `SiteHeader`, `CreateDeckForm`, `DeckTile`, `AddCardForm` (with live character counters), `CardList`, `FlipCard`, `StudySession`, `SessionSummary`.
 
 ## Acceptance criteria
-- [ ] Usable at 375px wide: no horizontal scroll, buttons at least 44px tall.
-- [ ] Flip animation respects `prefers-reduced-motion`.
-- [ ] Keyboard: Space flips the card, `1` = Missed it, `2` = Got it.
-- [ ] Visible focus styles on every interactive element; colour contrast meets WCAG AA.
-- [ ] No behaviour changes: all existing tests still pass.
+- [x] Usable at 375px wide: no horizontal scroll, buttons at least 44px tall.
+- [x] Flip animation respects `prefers-reduced-motion`.
+- [x] Keyboard: Space flips the card, `1` = Missed it, `2` = Got it.
+- [x] Visible focus styles on every interactive element; colour contrast meets WCAG AA.
+- [x] No behaviour changes: all existing tests still pass.
 
 ## Out of scope
 Dark mode, theming, animations beyond the flip and small transitions.

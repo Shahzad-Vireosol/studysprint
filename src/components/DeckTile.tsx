@@ -15,7 +15,7 @@ export function DeckTile({ deck }: { deck: DeckSummary }) {
           </Link>
         </h3>
       </div>
-      <div className="flex flex-1 flex-col justify-between gap-6 px-5 pb-5 pt-3">
+      <div className="flex flex-1 flex-col justify-between gap-6 px-5 pb-5 pt-[0.45rem]">
         <p className="leading-7 text-ink-soft">{formatCardCount(deck.cardCount)}</p>
         <div className="flex flex-wrap items-center gap-3">
           {hasCards ? (

@@ -20,7 +20,8 @@ type Props = {
 
 const face = "flip-face index-card flex min-h-[18rem] flex-col sm:aspect-[5/3] sm:min-h-0";
 const body = "flex flex-1 items-center justify-center px-6 py-6 text-center leading-snug text-balance break-words sm:px-12";
-const hint = "pb-4 text-center text-sm text-ink-soft";
+// The hint sits on a small patch of card stock so the ruled lines never strike through it.
+const hint = "mx-auto mb-4 rounded bg-stock px-2 text-center text-sm text-ink-soft";
 
 export function FlipCard({ front, back, box, flipped, onFlip }: Props) {
   return (

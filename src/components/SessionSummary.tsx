@@ -15,7 +15,7 @@ export function SessionSummary({ deckId, round, results }: Props) {
   const missed = results.filter((r) => r.answer === "wrong");
 
   return (
-    <div className="index-card mx-auto max-w-xl overflow-hidden">
+    <div className="index-card mx-auto max-w-2xl overflow-hidden">
       <div className="flex h-14 items-center border-b-2 border-margin px-6">
         <h2 className="font-bold">Session complete</h2>
       </div>
