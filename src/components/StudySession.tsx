@@ -1,20 +1,20 @@
 "use client";
 
-import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useEffect, useEffectEvent, useState, useTransition } from "react";
 import { answerCardAction } from "@/app/actions";
-import { nextCard, type Answer } from "@/lib/leitner";
+import { nextBox, nextCard, type Answer } from "@/lib/leitner";
 import type { Card } from "@/lib/types";
-
-type Result = { cardId: string; answer: Answer; from: number; to: number };
+import { FlipCard } from "./FlipCard";
+import { SessionSummary, type SessionResult } from "./SessionSummary";
+import { button, errorText } from "./ui";
 
 type Props = { deckId: string; cards: Card[]; round: number };
 
 export function StudySession({ deckId, cards, round }: Props) {
   // Snapshot the deck when the session starts: answering a card must not re-queue it.
   const [deck] = useState(cards);
-  const [results, setResults] = useState<Result[]>([]);
-  const [revealed, setRevealed] = useState(false);
+  const [results, setResults] = useState<SessionResult[]>([]);
+  const [flipped, setFlipped] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, startSaving] = useTransition();
 
@@ -22,7 +22,7 @@ export function StudySession({ deckId, cards, round }: Props) {
   const card = nextCard(deck, answered);
 
   function grade(answer: Answer) {
-    if (!card) return;
+    if (!card || !flipped || saving) return;
     setError(null);
     startSaving(async () => {
       const response = await answerCardAction(card.id, answer);
@@ -30,59 +30,88 @@ export function StudySession({ deckId, cards, round }: Props) {
         setError(response.message);
         return;
       }
-      setResults((prev) => [...prev, { cardId: card.id, answer, from: response.from, to: response.to }]);
-      setRevealed(false);
+      setResults((prev) => [
+        ...prev,
+        { cardId: card.id, front: card.front, answer, from: response.from, to: response.to },
+      ]);
+      setFlipped(false);
     });
   }
 
-  if (!card) {
-    const correct = results.filter((r) => r.answer === "correct").length;
-    return (
-      <div className="mt-8 rounded border border-stone-200 bg-white p-6 text-center">
-        <p className="text-2xl font-semibold">
-          You got {correct} of {results.length}
-        </p>
-        <p className="mt-2 text-stone-600">
-          {correct} moved up a box · {results.length - correct} back to box 1
-        </p>
-        <div className="mt-6 flex justify-center gap-3">
-          <Link href={`/decks/${deckId}/study?round=${round + 1}`} className="rounded bg-stone-900 px-4 py-2 text-white">
-            Study again
-          </Link>
-          <Link href={`/decks/${deckId}`} className="rounded border border-stone-300 px-4 py-2">
-            Back to deck
-          </Link>
-        </div>
-      </div>
-    );
-  }
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!card || event.metaKey || event.ctrlKey || event.altKey) return;
+    // Let focused buttons and links handle Space/Enter themselves.
+    if (event.target instanceof Element && event.target.closest("button, a, input, textarea")) {
+      if (event.key === " " || event.key === "Enter") return;
+    }
+    if (event.key === " ") {
+      event.preventDefault();
+      setFlipped((f) => !f);
+    } else if (event.key === "1") {
+      grade("wrong");
+    } else if (event.key === "2") {
+      grade("correct");
+    }
+  });
+
+  useEffect(() => {
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  if (!card) return <SessionSummary deckId={deckId} round={round} results={results} />;
+
+  const progress = (results.length / deck.length) * 100;
 
   return (
-    <div className="mt-6">
-      <p className="text-sm text-stone-600">
-        Card {results.length + 1} of {deck.length} · Box {card.box}
-      </p>
-      <div className="mt-3 rounded border border-stone-200 bg-white p-8 text-center">
-        <p className="text-xl font-medium">{card.front}</p>
-        {revealed && <p className="mt-6 border-t border-stone-200 pt-6 text-lg text-stone-700">{card.back}</p>}
+    <div className="mx-auto max-w-2xl">
+      <div className="flex items-baseline justify-between text-ink-soft">
+        <p>
+          Card <span className="font-semibold text-ink">{results.length + 1}</span> of {deck.length}
+        </p>
+        <p>{results.filter((r) => r.answer === "correct").length} right so far</p>
       </div>
-      {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
-      <div className="mt-4 flex justify-center gap-3">
-        {!revealed ? (
-          <button type="button" onClick={() => setRevealed(true)} className="rounded bg-stone-900 px-4 py-2 text-white">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-edge" role="progressbar" aria-label="Session progress" aria-valuenow={results.length} aria-valuemin={0} aria-valuemax={deck.length}>
+        <div className="h-full rounded-full bg-pen transition-[width] duration-300" style={{ width: `${progress}%` }} />
+      </div>
+
+      <div className="mt-6">
+        <FlipCard key={card.id} front={card.front} back={card.back} box={card.box} flipped={flipped} onFlip={() => setFlipped((f) => !f)} />
+      </div>
+
+      <div className="mt-6 min-h-[4.5rem]">
+        {flipped ? (
+          <div className="grid grid-cols-2 gap-3">
+            <button type="button" disabled={saving} onClick={() => grade("wrong")} className={`${button.secondary} min-h-[4.5rem] flex-col gap-0 text-lg`}>
+              Missed it
+              <span className="text-sm font-normal text-ink-soft">Back to box 1</span>
+            </button>
+            <button type="button" disabled={saving} onClick={() => grade("correct")} className={`${button.primary} min-h-[4.5rem] flex-col gap-0 text-lg`}>
+              Got it
+              <span className="text-sm font-normal text-white/85">
+                {card.box === nextBox(card.box, "correct") ? `Stays in box ${card.box}` : `Up to box ${nextBox(card.box, "correct")}`}
+              </span>
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setFlipped(true)} className={`${button.primary} min-h-[4.5rem] w-full text-lg`}>
             Show answer
           </button>
-        ) : (
-          <>
-            <button type="button" disabled={saving} onClick={() => grade("wrong")} className="rounded border border-stone-300 px-4 py-2">
-              Missed it
-            </button>
-            <button type="button" disabled={saving} onClick={() => grade("correct")} className="rounded bg-stone-900 px-4 py-2 text-white">
-              Got it
-            </button>
-          </>
         )}
       </div>
+
+      {error && (
+        <p role="alert" className={`${errorText} mt-3 text-center`}>
+          {error}
+        </p>
+      )}
+      <p className="mt-6 hidden text-center text-sm text-ink-soft sm:block">
+        Keyboard: <Kbd>Space</Kbd> flips the card, <Kbd>1</Kbd> Missed it, <Kbd>2</Kbd> Got it
+      </p>
     </div>
   );
+}
+
+function Kbd({ children }: { children: React.ReactNode }) {
+  return <kbd className="rounded border border-edge bg-stock px-1.5 py-0.5 font-sans text-xs font-semibold text-ink">{children}</kbd>;
 }
