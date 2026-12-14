@@ -46,3 +46,9 @@ export async function answerCard(
   const updated = await store.setCardBox(card.id, to);
   return { ok: true, data: { card: updated, from: card.box, to } };
 }
+
+export async function deleteDeck(store: DataStore, deckId: string): Promise<ServiceResult<{ id: string }, "form">> {
+  const deleted = await store.deleteDeck(deckId);
+  if (!deleted) return { ok: false, errors: { form: "Deck not found" } };
+  return { ok: true, data: { id: deckId } };
+}

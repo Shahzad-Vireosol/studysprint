@@ -106,3 +106,43 @@ describe("answerCard", () => {
     expect((await store.getCard(card.id))?.box).toBe(1);
   });
 });
+
+describe("deleteDeck", () => {
+  it("removes the deck and all of its cards", async () => {
+    const deck = await services.createDeck(store, { name: "Old notes" });
+    if (!deck.ok) throw new Error("setup failed");
+    const card = await services.addCard(store, deck.data.id, { front: "Q", back: "A" });
+    if (!card.ok) throw new Error("setup failed");
+
+    expect(await services.deleteDeck(store, deck.data.id)).toEqual({ ok: true, data: { id: deck.data.id } });
+    expect(await store.getDeck(deck.data.id)).toBeNull();
+    expect(await store.getCard(card.data.id)).toBeNull();
+  });
+
+  it("leaves other decks alone", async () => {
+    const keep = await services.createDeck(store, { name: "Keep" });
+    const drop = await services.createDeck(store, { name: "Drop" });
+    if (!keep.ok || !drop.ok) throw new Error("setup failed");
+    await services.deleteDeck(store, drop.data.id);
+    expect((await store.listDecks()).map((d) => d.name)).toEqual(["Keep"]);
+  });
+
+  it("reports a deck that does not exist", async () => {
+    expect(await services.deleteDeck(store, "missing")).toEqual({ ok: false, errors: { form: "Deck not found" } });
+  });
+});
+
+describe("listDecks box counts", () => {
+  it("counts cards per box for each deck", async () => {
+    const deck = await services.createDeck(store, { name: "Chemistry" });
+    if (!deck.ok) throw new Error("setup failed");
+    const a = await services.addCard(store, deck.data.id, { front: "H", back: "Hydrogen" });
+    await services.addCard(store, deck.data.id, { front: "O", back: "Oxygen" });
+    if (!a.ok) throw new Error("setup failed");
+    await services.answerCard(store, a.data.id, "correct");
+
+    const [summary] = await store.listDecks();
+    expect(summary.cardCount).toBe(2);
+    expect(summary.boxCounts).toEqual([1, 1, 0, 0, 0]);
+  });
+});

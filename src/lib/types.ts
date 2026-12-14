@@ -6,6 +6,8 @@ export interface Deck {
 
 export interface DeckSummary extends Deck {
   cardCount: number;
+  /** Cards per Leitner box: index 0 is box 1. */
+  boxCounts: number[];
 }
 
 export interface Card {

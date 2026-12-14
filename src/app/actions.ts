@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { getStore } from "@/lib/db";
 import * as services from "@/lib/services";
 
@@ -75,4 +76,17 @@ export async function answerCardAction(cardId: string, answer: unknown): Promise
     console.error("answerCard failed", error);
     return { ok: false, message: "Could not save your answer. Check your connection and try again." };
   }
+}
+
+export async function deleteDeckAction(deckId: string): Promise<{ ok: false; message: string }> {
+  try {
+    const result = await services.deleteDeck(getStore(), deckId);
+    if (!result.ok) return { ok: false, message: "This deck was already deleted." };
+  } catch (error) {
+    console.error("deleteDeck failed", error);
+    return { ok: false, message: "Could not delete the deck. Please try again." };
+  }
+  revalidatePath("/");
+  // Outside the try block: redirect() works by throwing.
+  redirect("/");
 }
