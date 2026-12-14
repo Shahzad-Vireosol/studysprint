@@ -29,3 +29,35 @@ export async function createDeckAction(
   revalidatePath("/");
   return { status: "success" };
 }
+
+export type CardFormState = {
+  status: "idle" | "error" | "success";
+  errors?: { front?: string; back?: string; form?: string };
+  values?: { front: string; back: string };
+  /** Changes on every successful save so the form can reset itself. */
+  savedAt?: number;
+};
+
+function text(value: FormDataEntryValue | null): string {
+  return typeof value === "string" ? value : "";
+}
+
+export async function addCardAction(
+  _prev: CardFormState,
+  formData: FormData,
+): Promise<CardFormState> {
+  const deckId = text(formData.get("deckId"));
+  const values = { front: text(formData.get("front")), back: text(formData.get("back")) };
+
+  try {
+    const result = await services.addCard(getStore(), deckId, values);
+    if (!result.ok) return { status: "error", errors: result.errors, values };
+  } catch (error) {
+    console.error("addCard failed", error);
+    return { status: "error", errors: { form: "Could not save the card. Please try again." }, values };
+  }
+
+  revalidatePath(`/decks/${deckId}`);
+  revalidatePath("/");
+  return { status: "success", savedAt: Date.now() };
+}

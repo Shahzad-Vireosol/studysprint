@@ -1,9 +1,12 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { DataStore } from "./store";
-import type { Deck } from "@/lib/types";
+import type { Card, Deck } from "@/lib/types";
 
 type DeckRow = { id: string; name: string; created_at: string };
+type CardRow = { id: string; deck_id: string; front: string; back: string; box: number; created_at: string };
+
+const CARD_COLUMNS = "id, deck_id, front, back, box, created_at";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,6 +27,17 @@ function db(): SupabaseClient {
 
 function toDeck(row: DeckRow): Deck {
   return { id: row.id, name: row.name, createdAt: row.created_at };
+}
+
+function toCard(row: CardRow): Card {
+  return {
+    id: row.id,
+    deckId: row.deck_id,
+    front: row.front,
+    back: row.back,
+    box: row.box,
+    createdAt: row.created_at,
+  };
 }
 
 export const supabaseStore: DataStore = {
@@ -58,5 +72,26 @@ export const supabaseStore: DataStore = {
       .single();
     if (error) throw error;
     return toDeck(data);
+  },
+
+  async listCards(deckId) {
+    if (!UUID.test(deckId)) return [];
+    const { data, error } = await db()
+      .from("cards")
+      .select(CARD_COLUMNS)
+      .eq("deck_id", deckId)
+      .order("created_at", { ascending: true });
+    if (error) throw error;
+    return (data ?? []).map(toCard);
+  },
+
+  async addCard(deckId, { front, back }) {
+    const { data, error } = await db()
+      .from("cards")
+      .insert({ deck_id: deckId, front, back })
+      .select(CARD_COLUMNS)
+      .single();
+    if (error) throw error;
+    return toCard(data);
   },
 };

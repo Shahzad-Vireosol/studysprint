@@ -7,3 +7,13 @@ export interface Deck {
 export interface DeckSummary extends Deck {
   cardCount: number;
 }
+
+export interface Card {
+  id: string;
+  deckId: string;
+  front: string;
+  back: string;
+  /** Leitner box, 1–5. New cards start in box 1. */
+  box: number;
+  createdAt: string;
+}

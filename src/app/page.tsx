@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CreateDeckForm } from "@/components/CreateDeckForm";
 import { getStore } from "@/lib/db";
 import { formatCardCount } from "@/lib/format";
@@ -21,7 +22,9 @@ export default async function HomePage() {
         <ul className="mt-3 divide-y divide-stone-200 rounded border border-stone-200 bg-white">
           {decks.map((deck) => (
             <li key={deck.id} className="flex items-center justify-between px-4 py-3">
-              <span className="font-medium">{deck.name}</span>
+              <Link href={`/decks/${deck.id}`} className="font-medium underline-offset-2 hover:underline">
+                {deck.name}
+              </Link>
               <span className="text-sm text-stone-500">{formatCardCount(deck.cardCount)}</span>
             </li>
           ))}
