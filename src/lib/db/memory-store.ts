@@ -50,5 +50,17 @@ export function createMemoryStore(): DataStore {
       cards = [...cards, card];
       return { ...card };
     },
+
+    async getCard(id) {
+      const card = cards.find((c) => c.id === id);
+      return card ? { ...card } : null;
+    },
+
+    async setCardBox(id, box) {
+      const card = cards.find((c) => c.id === id);
+      if (!card) throw new Error(`Card ${id} not found`);
+      card.box = box;
+      return { ...card };
+    },
   };
 }

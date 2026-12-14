@@ -94,4 +94,22 @@ export const supabaseStore: DataStore = {
     if (error) throw error;
     return toCard(data);
   },
+
+  async getCard(id) {
+    if (!UUID.test(id)) return null;
+    const { data, error } = await db().from("cards").select(CARD_COLUMNS).eq("id", id).maybeSingle();
+    if (error) throw error;
+    return data ? toCard(data) : null;
+  },
+
+  async setCardBox(id, box) {
+    const { data, error } = await db()
+      .from("cards")
+      .update({ box })
+      .eq("id", id)
+      .select(CARD_COLUMNS)
+      .single();
+    if (error) throw error;
+    return toCard(data);
+  },
 };
