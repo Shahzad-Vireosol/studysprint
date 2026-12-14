@@ -67,3 +67,42 @@ describe("addCard", () => {
     expect(deck.cardCount).toBe(2);
   });
 });
+
+describe("answerCard", () => {
+  async function newCard() {
+    const deck = await services.createDeck(store, { name: "History" });
+    if (!deck.ok) throw new Error("setup failed");
+    const card = await services.addCard(store, deck.data.id, { front: "1066?", back: "Battle of Hastings" });
+    if (!card.ok) throw new Error("setup failed");
+    return card.data;
+  }
+
+  it("moves a card up one box on a correct answer and saves it", async () => {
+    const card = await newCard();
+    const result = await services.answerCard(store, card.id, "correct");
+    expect(result).toMatchObject({ ok: true, data: { from: 1, to: 2 } });
+    expect((await store.getCard(card.id))?.box).toBe(2);
+  });
+
+  it("uses the box stored in the database, not one sent by the browser", async () => {
+    const card = await newCard();
+    await store.setCardBox(card.id, 4);
+    const result = await services.answerCard(store, card.id, "wrong");
+    expect(result).toMatchObject({ ok: true, data: { from: 4, to: 1 } });
+    expect((await store.getCard(card.id))?.box).toBe(1);
+  });
+
+  it("rejects an unknown card", async () => {
+    expect(await services.answerCard(store, "nope", "correct")).toEqual({
+      ok: false,
+      errors: { form: "Card not found" },
+    });
+  });
+
+  it("rejects an answer that is not 'correct' or 'wrong' and leaves the box alone", async () => {
+    const card = await newCard();
+    const result = await services.answerCard(store, card.id, "maybe");
+    expect(result).toEqual({ ok: false, errors: { form: "Answer must be correct or wrong" } });
+    expect((await store.getCard(card.id))?.box).toBe(1);
+  });
+});

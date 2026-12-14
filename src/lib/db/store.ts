@@ -12,4 +12,6 @@ export interface DataStore {
   /** Oldest card first. */
   listCards(deckId: string): Promise<Card[]>;
   addCard(deckId: string, card: { front: string; back: string }): Promise<Card>;
+  getCard(id: string): Promise<Card | null>;
+  setCardBox(id: string, box: number): Promise<Card>;
 }

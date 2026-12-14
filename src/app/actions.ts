@@ -61,3 +61,18 @@ export async function addCardAction(
   revalidatePath("/");
   return { status: "success", savedAt: Date.now() };
 }
+
+export type AnswerResponse = { ok: true; from: number; to: number } | { ok: false; message: string };
+
+export async function answerCardAction(cardId: string, answer: unknown): Promise<AnswerResponse> {
+  try {
+    const result = await services.answerCard(getStore(), cardId, answer);
+    if (!result.ok) return { ok: false, message: result.errors.form ?? "Could not save your answer." };
+    revalidatePath(`/decks/${result.data.card.deckId}`);
+    revalidatePath("/");
+    return { ok: true, from: result.data.from, to: result.data.to };
+  } catch (error) {
+    console.error("answerCard failed", error);
+    return { ok: false, message: "Could not save your answer. Check your connection and try again." };
+  }
+}

@@ -20,6 +20,11 @@ export default async function DeckPage({ params }: { params: Promise<{ deckId: s
       </Link>
       <h1 className="mt-2 text-3xl font-bold">{deck.name}</h1>
       <p className="text-stone-600">{formatCardCount(cards.length)}</p>
+      {cards.length > 0 && (
+        <Link href={`/decks/${deck.id}/study`} className="mt-4 inline-block rounded bg-stone-900 px-4 py-2 text-white">
+          Study this deck
+        </Link>
+      )}
 
       <h2 className="mt-8 text-xl font-semibold">Add a card</h2>
       <AddCardForm deckId={deck.id} />

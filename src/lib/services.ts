@@ -1,4 +1,5 @@
 import type { DataStore } from "./db/store";
+import { isAnswer, nextBox } from "./leitner";
 import type { Card, Deck } from "./types";
 import { validateCard, validateDeckName, type CardField, type CardInput, type FieldErrors } from "./validation";
 
@@ -28,4 +29,20 @@ export async function addCard(
   if (!deck) return { ok: false, errors: { form: "Deck not found" } };
   const card = await store.addCard(deck.id, checked.value);
   return { ok: true, data: card };
+}
+
+export type AnswerOutcome = { card: Card; from: number; to: number };
+
+/** The browser only says right or wrong; the new box is always computed here from the stored box. */
+export async function answerCard(
+  store: DataStore,
+  cardId: string,
+  answer: unknown,
+): Promise<ServiceResult<AnswerOutcome, "form">> {
+  if (!isAnswer(answer)) return { ok: false, errors: { form: "Answer must be correct or wrong" } };
+  const card = await store.getCard(cardId);
+  if (!card) return { ok: false, errors: { form: "Card not found" } };
+  const to = nextBox(card.box, answer);
+  const updated = await store.setCardBox(card.id, to);
+  return { ok: true, data: { card: updated, from: card.box, to } };
 }
