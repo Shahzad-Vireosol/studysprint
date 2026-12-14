@@ -29,11 +29,11 @@ export function DeleteDeckButton({ deckId, deckName, cardCount }: Props) {
   }
 
   return (
-    <div role="group" aria-labelledby="delete-question" className="max-w-lg rounded-md border border-danger/40 bg-stock p-5">
+    <div role="group" aria-labelledby="delete-question" className="max-w-xl rounded-md border border-danger/40 bg-stock p-5">
       <p id="delete-question" className="text-lg font-bold">
         Are you sure?
       </p>
-      <p className="mt-1 text-ink-soft">
+      <p className="mt-1 text-pretty text-ink-soft">
         This deletes <strong className="text-ink">{deckName}</strong> and its {formatCardCount(cardCount)}. You
         can&apos;t undo it.
       </p>
