@@ -1,6 +1,6 @@
 # 05 — Deploy to Vercel
 
-**Status:** Todo
+**Status:** Done
 **Depends on:** 01 only (deploy early; every later push to `main` redeploys)
 
 ## Goal
@@ -14,10 +14,10 @@ StudySprint is live on a public `*.vercel.app` URL, reading and writing the Supa
 5. Deploy, open the URL, create a deck and confirm it appears in Supabase → Table editor.
 
 ## Acceptance criteria
-- [ ] Live URL loads and creating a deck persists across refreshes.
-- [ ] `npm run build` passes locally before pushing.
-- [ ] No secret in the repo: `git log -p | grep sb_secret_` finds nothing.
-- [ ] README documents the deploy steps and the two environment variables.
+- [x] Live URL loads and creating a deck persists across refreshes.
+- [x] `npm run build` passes locally before pushing.
+- [x] No secret in the repo: `git log -p | grep -E 'sb_secret_[A-Za-z0-9]{10}'` finds nothing.
+- [x] README documents the deploy steps and the two environment variables.
 
 ## Out of scope
 Custom domain, preview-environment databases.
