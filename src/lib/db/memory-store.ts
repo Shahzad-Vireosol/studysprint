@@ -1,5 +1,5 @@
 import type { DataStore } from "./store";
-import type { Deck } from "@/lib/types";
+import type { Card, Deck } from "@/lib/types";
 
 /**
  * In-memory DataStore. Used by the test suite, and by `npm run dev`
@@ -7,6 +7,7 @@ import type { Deck } from "@/lib/types";
  */
 export function createMemoryStore(): DataStore {
   const decks: Deck[] = [];
+  let cards: Card[] = [];
   let lastTime = 0;
 
   // Strictly increasing timestamps keep "newest/oldest first" ordering stable.
@@ -19,7 +20,10 @@ export function createMemoryStore(): DataStore {
     async listDecks() {
       return [...decks]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map((deck) => ({ ...deck, cardCount: 0 }));
+        .map((deck) => ({
+          ...deck,
+          cardCount: cards.filter((card) => card.deckId === deck.id).length,
+        }));
     },
 
     async getDeck(id) {
@@ -31,6 +35,20 @@ export function createMemoryStore(): DataStore {
       const deck: Deck = { id: crypto.randomUUID(), name, createdAt: timestamp() };
       decks.push(deck);
       return { ...deck };
+    },
+
+    async listCards(deckId) {
+      return cards
+        .filter((card) => card.deckId === deckId)
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .map((card) => ({ ...card }));
+    },
+
+    async addCard(deckId, { front, back }) {
+      if (!decks.some((deck) => deck.id === deckId)) throw new Error(`Deck ${deckId} not found`);
+      const card: Card = { id: crypto.randomUUID(), deckId, front, back, box: 1, createdAt: timestamp() };
+      cards = [...cards, card];
+      return { ...card };
     },
   };
 }

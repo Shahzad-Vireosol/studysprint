@@ -61,7 +61,7 @@ Each line is written so it can be checked by a test or by one click in the brows
 - **C2** Saving a card with an empty back shows `Back is required`.
 - **C3** A back of 201 characters shows `Back must be 200 characters or fewer`; exactly 200 characters is accepted. Same rule for the front.
 - **C4** Leading and trailing spaces are trimmed before checking and saving. `"   "` counts as empty.
-- **C5** Length is counted in characters as a person sees them, so an emoji counts as 1 (matches Postgres `char_length`).
+- **C5** Length is counted in Unicode code points, the same unit as Postgres `char_length`. `🧠` counts as 1, even though JavaScript's `"🧠".length` is 2.
 - **C6** After a successful save the form clears and the new card appears in the deck in box 1. After a failed save, the typed text stays in the form.
 - **C7** Validation runs in a server action. Posting invalid data directly still saves nothing (database `check` constraints are a second line of defence).
 

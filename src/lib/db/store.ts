@@ -1,4 +1,4 @@
-import type { Deck, DeckSummary } from "@/lib/types";
+import type { Card, Deck, DeckSummary } from "@/lib/types";
 
 /**
  * Everything the app needs from a database. Services depend on this interface,
@@ -9,4 +9,7 @@ export interface DataStore {
   listDecks(): Promise<DeckSummary[]>;
   getDeck(id: string): Promise<Deck | null>;
   createDeck(name: string): Promise<Deck>;
+  /** Oldest card first. */
+  listCards(deckId: string): Promise<Card[]>;
+  addCard(deckId: string, card: { front: string; back: string }): Promise<Card>;
 }

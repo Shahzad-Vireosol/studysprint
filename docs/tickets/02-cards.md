@@ -1,6 +1,6 @@
 # 02 — Add cards to a deck, with validation
 
-**Status:** Todo
+**Status:** Done
 **Depends on:** 01
 **PRD:** stories 3–4, criteria C1–C7
 
@@ -14,13 +14,13 @@ Open a deck, add question/answer cards, and see them listed. Bad input is reject
 - Unknown or malformed deck id → 404 page.
 
 ## Acceptance criteria
-- [ ] C1 Empty front → `Front is required`.
-- [ ] C2 Empty back → `Back is required`.
-- [ ] C3 201-character back → `Back must be 200 characters or fewer`; 200 accepted (same for front).
-- [ ] C4 Spaces are trimmed; `"   "` is empty.
-- [ ] C5 An emoji counts as one character.
-- [ ] C6 Form clears on success, keeps text on failure; new card shows in box 1.
-- [ ] C7 Posting invalid data straight to the action saves nothing.
+- [x] C1 Empty front → `Front is required`.
+- [x] C2 Empty back → `Back is required`.
+- [x] C3 201-character back → `Back must be 200 characters or fewer`; 200 accepted (same for front).
+- [x] C4 Spaces are trimmed; `"   "` is empty.
+- [x] C5 An emoji counts as one character.
+- [x] C6 Form clears on success, keeps text on failure; new card shows in box 1.
+- [x] C7 Posting invalid data straight to the action saves nothing.
 
 ## Tests to write first
 - every message above, the 200/201 boundary for both sides, trimming, emoji length
