@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextBox, nextCard, studyOrder, type StudyCard } from "./leitner";
+import { countByBox, nextBox, nextCard, studyOrder, type StudyCard } from "./leitner";
 
 function card(id: string, box: number, createdAt = "2026-01-01T00:00:00.000Z"): StudyCard {
   return { id, box, createdAt };
@@ -75,5 +75,18 @@ describe("studyOrder", () => {
     const cards = [card("x", 3), card("y", 1)];
     studyOrder(cards);
     expect(cards.map((c) => c.id)).toEqual(["x", "y"]);
+  });
+});
+
+describe("countByBox", () => {
+  it("returns five counts, one per box, that add up to the number of cards", () => {
+    const cards = [card("a", 1), card("b", 1), card("c", 3), card("d", 5)];
+    const counts = countByBox(cards);
+    expect(counts).toEqual([2, 0, 1, 0, 1]);
+    expect(counts.reduce((sum, n) => sum + n, 0)).toBe(cards.length);
+  });
+
+  it("returns all zeros for an empty deck", () => {
+    expect(countByBox([])).toEqual([0, 0, 0, 0, 0]);
   });
 });
